@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potere d'acquisto</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; background: #fff; color: #222; }
+  h1 { font-size: 1.3rem; margin: 0 0 12px; }
+  select { width: 100%; padding: 10px; font-size: 1rem; margin-bottom: 12px; }
+  .box { position: relative; height: 380px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+  th, td { border: 1px solid #ccc; padding: 6px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f3f3f3; }
+</style>
+</head>
+<body>
+
+<h1>Potere d'acquisto e costo della vita</h1>
+<select id="scelta"></select>
+<div class="box"><canvas id="grafico"></canvas></div>
+<table id="tabella"></table>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const anni = ["1975", "1985", "1995", "2005", "2015", "2025"];
+const dati = [
+  { titolo: "Salari reali per categoria", unita: "1975 = 100", labels: anni, serie: {
+    "Operai": [100, 128, 140, 145, 148, 140],
+    "Impiegati": [100, 130, 145, 150, 152, 146],
+    "Quadri": [100, 128, 148, 158, 160, 154],
+    "Dirigenti": [100, 125, 150, 165, 168, 162] } },
+  { titolo: "Prezzi dei beni primari", unita: "1975 = 100", labels: anni, serie: {
+    "Spesa": [100, 330, 560, 740, 900, 1080],
+    "Affitti": [100, 300, 620, 900, 1250, 1500],
+    "Trasporti": [100, 340, 600, 850, 1050, 1250] } },
+  { titolo: "Salari reali per target (dal 2005)", unita: "2005 = 100", labels: ["2005", "2010", "2015", "2020", "2025"], serie: {
+    "Nativi italiani": [100, 100, 99, 100, 95],
+    "Seconda generazione": [100, 97, 95, 96, 92],
+    "Nati all'estero": [100, 95, 92, 93, 89],
+    "Età 18–34": [100, 96, 93, 94, 90],
+    "Età 35–54": [100, 101, 100, 101, 96],
+    "Età 55+": [100, 103, 104, 105, 100] } },
+  { titolo: "Salari reali: confronto europeo", unita: "1975 = 100", labels: anni, serie: {
+    "Italia": [100, 128, 142, 147, 150, 142],
+    "Germania": [100, 112, 128, 138, 152, 160],
+    "Francia": [100, 125, 148, 162, 178, 182],
+    "Spagna": [100, 110, 135, 145, 150, 152] } }
+];
+
+const colori = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b"];
+const scelta = document.getElementById("scelta");
+let grafico;
+
+dati.forEach((d, i) => scelta.add(new Option(d.titolo, i)));
+
+function mostra() {
+  const d = dati[scelta.value];
+  if (grafico) grafico.destroy();
+  grafico = new Chart(document.getElementById("grafico"), {
+    type: "line",
+    data: {
+      labels: d.labels,
+      datasets: Object.entries(d.serie).map(([nome, valori], i) => ({
+        label: nome,
+        data: valori,
+        borderColor: colori[i],
+        backgroundColor: colori[i],
+        borderWidth: 3,
+        pointRadius: 3,
+        tension: 0.2
+      }))
+    },
+    options: {
+      maintainAspectRatio: false,
+      scales: { y: { title: { display: true, text: d.unita } } }
+    }
+  });
+
+  const nomi = Object.keys(d.serie);
+  let html = "<tr><th>Anno</th>" + nomi.map(n => "<th>" + n + "</th>").join("") + "</tr>";
+  d.labels.forEach((anno, r) => {
+    html += "<tr><td>" + anno + "</td>" + nomi.map(n => "<td>" + d.serie[n][r] + "</td>").join("") + "</tr>";
+  });
+  document.getElementById("tabella").innerHTML = html;
+}
+
+scelta.addEventListener("change", mostra);
+mostra();
+</script>
+</body>
+</html>
